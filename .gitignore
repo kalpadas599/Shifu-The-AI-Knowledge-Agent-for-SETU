@@ -1,11 +1,14 @@
 .vscode
 /venv/
+venv/
 __pycache__/
+*.key
 *.pyc
 *.pyo
 *.pyd
 *.db
 .env
+*.env
 /backend/.env
 /backend/data/*.bin
 /backend/data/*.json
@@ -16,3 +19,4 @@ __pycache__/
 .env.example
 /backend/.env.example
 /SETUP_INSTRUCTIONS.md
+faiss_index.bin
