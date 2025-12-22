@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+requests
+beautifulsoup4
+faiss-cpu
+sqlalchemy
+pydantic
+sentence-transformers
+python-dotenv

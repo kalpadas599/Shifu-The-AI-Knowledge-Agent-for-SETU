@@ -1,0 +1,152 @@
+<!-- INSTRUCTIONS: Add this code to your index.html -->
+
+<!-- 1. Add these table styles in the <style> section after the .bubble pre code styles (around line 224): -->
+
+<style>
+    .bubble table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 14px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .bubble table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #5568d3;
+    }
+
+    .bubble table td {
+        padding: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .bubble table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .bubble table tr:nth-child(even) {
+        background: #f8f9fa;
+    }
+
+    .bubble table tr:hover {
+        background: #f1f3f5;
+    }
+</style>
+
+<!-- 2. Add these functions BEFORE the parseMarkdown function (around line 412): -->
+
+<script>
+    function parseTable(text) {
+        const lines = text.split('<br>');
+        const processed = [];
+        let tableRows = [];
+        let inTable = false;
+
+        for (let line of lines) {
+            const trimmed = line.trim();
+
+            if (trimmed.includes('|') && trimmed.split('|').length > 2) {
+                if (trimmed.match(/^\|[\s\-:|]+\|$/)) continue;
+
+                if (!inTable) {
+                    inTable = true;
+                    tableRows = [];
+                }
+
+                const cells = trimmed.split('|').map(c => c.trim()).filter(c => c.length > 0);
+                tableRows.push(cells);
+            } else {
+                if (inTable && tableRows.length > 0) {
+                    processed.push(convertToTable(tableRows));
+                    tableRows = [];
+                    inTable = false;
+                }
+
+                if (trimmed) {
+                    processed.push('<p>' + line + '</p>');
+                }
+            }
+        }
+
+        if (inTable && tableRows.length > 0) {
+            processed.push(convertToTable(tableRows));
+        }
+
+        return processed.join('');
+    }
+
+    function convertToTable(rows) {
+        if (rows.length === 0) return '';
+
+        let html = '<table><thead><tr>';
+        for (let cell of rows[0]) {
+            html += '<th>' + cell + '</th>';
+        }
+        html += '</tr></thead>';
+
+        if (rows.length > 1) {
+            html += '<tbody>';
+            for (let i = 1; i < rows.length; i++) {
+                html += '<tr>';
+                for (let cell of rows[i]) {
+                    html += '<td>' + cell + '</td>';
+                }
+                html += '</tr>';
+            }
+            html += '</tbody>';
+        }
+
+        html += '</table>';
+        return html;
+    }
+</script>
+
+<!-- 3. In the parseMarkdown function, REPLACE line 426-459 (the bullet points section) with: -->
+
+<script>
+    // Parse markdown tables first
+    if (text.includes('|')) {
+        text = parseTable(text);
+    } else if (text.includes('- ')) {
+        // Convert bullet points (- item) to list items
+        const lines = text.split('<br>');
+        let inList = false;
+        const processed = [];
+
+        for (let line of lines) {
+            if (line.trim().startsWith('- ')) {
+                if (!inList) {
+                    processed.push('<ul>');
+                    inList = true;
+                }
+                processed.push('<li>' + line.trim().substring(2) + '</li>');
+            } else {
+                if (inList) {
+                    processed.push('</ul>');
+                    inList = false;
+                }
+                if (line.trim()) {
+                    processed.push('<p>' + line + '</p>');
+                }
+            }
+        }
+
+        if (inList) {
+            processed.push('</ul>');
+        }
+
+        text = processed.join('');
+    } else {
+        // Wrap in paragraphs if no lists or tables
+        const paragraphs = text.split('<br><br>');
+        text = paragraphs.map(p => p.trim() ? '<p>' + p.replace(/<br>/g, ' ') + '</p>' : '').join('');
+    }
+</script>
